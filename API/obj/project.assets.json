@@ -3086,19 +3086,19 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\Skye\\.nuget\\packages\\": {}
+    "C:\\Users\\alika\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\Skye\\Desktop\\ConferenceBookingAPI\\API\\API.csproj",
+      "projectUniqueName": "C:\\Users\\alika\\ConferenceBookingAPI\\API\\API.csproj",
       "projectName": "API",
-      "projectPath": "C:\\Users\\Skye\\Desktop\\ConferenceBookingAPI\\API\\API.csproj",
-      "packagesPath": "C:\\Users\\Skye\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\Skye\\Desktop\\ConferenceBookingAPI\\API\\obj\\",
+      "projectPath": "C:\\Users\\alika\\ConferenceBookingAPI\\API\\API.csproj",
+      "packagesPath": "C:\\Users\\alika\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\alika\\ConferenceBookingAPI\\API\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "C:\\Users\\Skye\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        "C:\\Users\\alika\\AppData\\Roaming\\NuGet\\NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net10.0"
@@ -3192,7 +3192,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.300/PortableRuntimeIdentifierGraph.json",
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.301/PortableRuntimeIdentifierGraph.json",
         "packagesToPrune": {
           "Microsoft.AspNetCore": "(,10.0.32767]",
           "Microsoft.AspNetCore.Antiforgery": "(,10.0.32767]",

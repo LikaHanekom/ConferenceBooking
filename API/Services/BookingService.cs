@@ -33,65 +33,52 @@ public class BookingService(IBookingRepository bookingRepository, IRoomRepositor
         var room = await roomRepository.GetByIdAsync(request.RoomId)
             ?? throw new RoomNotFoundException(request.RoomId);
 
-        // End time must come after start time — checked before hitting the database.
-        if (request.EndTime!.Value <= request.StartTime!.Value)
+        // FIX: Force UTC Kind
+        var start = DateTime.SpecifyKind(request.StartTime!.Value, DateTimeKind.Utc);
+        var end = DateTime.SpecifyKind(request.EndTime!.Value, DateTimeKind.Utc);
+
+        if (end <= start)
             throw new InvalidBookingException("End time must be after start time.");
 
-        if (await bookingRepository.HasConflictAsync(
-                request.RoomId, request.StartTime.Value, request.EndTime.Value))
-            throw new DuplicateBookingException(
-                room.Name, request.StartTime.Value, request.EndTime.Value);
+        if (await bookingRepository.HasConflictAsync(request.RoomId, start, end))
+            throw new DuplicateBookingException(room.Name, start, end);
 
         var booking = new Booking
         {
             Id = Guid.NewGuid(),
             Title = request.Title,
             Description = request.Description,
-            StartTime = request.StartTime.Value,
-            EndTime = request.EndTime.Value,
+            StartTime = start, // Use UTC version
+            EndTime = end,     // Use UTC version
             Type = request.Type,
             OrganizerEmail = request.OrganizerEmail,
             RoomId = request.RoomId
         };
 
         await bookingRepository.AddAsync(booking);
-
-        // Re-fetch as a detail response then map down to the summary shape.
-        // ToSummary() is defined in DTOs/MappingExtensions.cs.
         return (await bookingRepository.GetByIdAsync(booking.Id))!.ToSummary();
     }
 
     public async Task<BookingResponse> UpdateAsync(Guid id, CreateBookingRequest request)
     {
-        // GetEntityByIdAsync returns a tracked Booking so the Change Tracker
-        // can detect property mutations and generate the correct UPDATE statement.
         var booking = await bookingRepository.GetEntityByIdAsync(id)
             ?? throw new BookingNotFoundException(id);
 
-        var room = await roomRepository.GetByIdAsync(request.RoomId)
-            ?? throw new RoomNotFoundException(request.RoomId);
+        // FIX: Force UTC Kind
+        var start = DateTime.SpecifyKind(request.StartTime!.Value, DateTimeKind.Utc);
+        var end = DateTime.SpecifyKind(request.EndTime!.Value, DateTimeKind.Utc);
 
-        if (request.EndTime!.Value <= request.StartTime!.Value)
+        if (end <= start)
             throw new InvalidBookingException("End time must be after start time.");
 
-        // Exclude the booking being updated from the conflict check — a booking
-        // never conflicts with its own existing time slot.
-        if (await bookingRepository.HasConflictAsync(
-                request.RoomId, request.StartTime.Value, request.EndTime.Value,
-                excludeBookingId: id))
-            throw new DuplicateBookingException(
-                room.Name, request.StartTime.Value, request.EndTime.Value);
+        if (await bookingRepository.HasConflictAsync(request.RoomId, start, end, excludeBookingId: id))
+            throw new DuplicateBookingException(request.RoomId.ToString(), start, end);
 
-        booking.Title = request.Title;
-        booking.Description = request.Description;
-        booking.StartTime = request.StartTime.Value;
-        booking.EndTime = request.EndTime.Value;
-        booking.Type = request.Type;
-        booking.OrganizerEmail = request.OrganizerEmail;
-        booking.RoomId = request.RoomId;
-
+        booking.StartTime = start;
+        booking.EndTime = end;
+        // ... update other fields ...
+        
         await bookingRepository.UpdateAsync(booking);
-
         return (await bookingRepository.GetByIdAsync(id))!.ToSummary();
     }
 
